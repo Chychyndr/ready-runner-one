@@ -272,7 +272,7 @@
       let last = performance.now();
       let runTime = 0;
       let score = 0;
-      let high = Number(localStorage.getItem("ready-runner-one-hi") || 0);
+      let high = loadHighScore();
       let speed = BASE_SPEED;
       let groundOffset = 0;
       let nextSpawn = 1.0;
@@ -291,6 +291,23 @@
       let dust = [];
       let sparks = [];
       let groundBits = [];
+
+      function loadHighScore() {
+        try {
+          const value = Number(localStorage.getItem("ready-runner-one-hi") || 0);
+          return Number.isFinite(value) && value >= 0 ? value : 0;
+        } catch {
+          return 0;
+        }
+      }
+
+      function saveHighScore() {
+        try {
+          localStorage.setItem("ready-runner-one-hi", String(high));
+        } catch {
+          // Keep the high score in memory when browser storage is unavailable.
+        }
+      }
 
       function clamp(v, min, max) {
         return Math.max(min, Math.min(max, v));
@@ -434,7 +451,7 @@
         state = "dead";
         shake = 9 * S;
         high = Math.max(high, Math.floor(score));
-        localStorage.setItem("ready-runner-one-hi", String(high));
+        saveHighScore();
         hint.textContent = "PRESS SPACE";
         clearRewindEffects();
       }
@@ -465,7 +482,7 @@
         score = GOAL;
         speed = POST_TELEPORT_SPEED * S;
         high = Math.max(high, GOAL);
-        localStorage.setItem("ready-runner-one-hi", String(high));
+        saveHighScore();
         hint.textContent = "PRESS SPACE";
         fade.style.opacity = "0";
         endingTimer = 0;
